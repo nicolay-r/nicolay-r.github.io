@@ -81,35 +81,32 @@
         </p>
 
         <div class="tab-ribbon">
-            <h3 class="tab-header active news-tab-header">NEWS</h3>
-        </div>
-        <table cellspacing="20" cellpadding="20" border="0" class="gray-table">
-          <tbody><tr>
-            <td width="100%" valign="middle" class="no-select">
-                <div style="text-align: center;">
-                    <div class="quick-filter-row">
-                        <input type="radio" name="news-span" id="newsLatestCheckbox" class="news-filter" checked>
-                        <label for="newsLatestCheckbox" class="hover-label">3 LATEST <span class="filter-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span></label>
-                        <input type="radio" name="news-span" id="newsAllCheckbox" class="news-filter">
-                        <label for="newsAllCheckbox" class="hover-label">ALL <span class="filter-icon"><i class="fa fa-list" aria-hidden="true"></i></span></label>
-                    </div>
-                </div>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-        <div id="news-container">
-            <p align="center" style="color: #6c757d; font-style: italic;">
-                Loading news content...
-            </p>
-        </div>
-
-        <!-- Research -->
-        <div class="tab-ribbon">
-            <h3 class="tab-header active" data-tab="professional">ABOUT</h3>
+            <h3 class="tab-header active" data-tab="news">NEWS</h3>
             <h3 class="tab-header tab-header-image" data-tab="athletics" title="ATHLETICS" aria-label="ATHLETICS">
                 <img src="website/images/runner.png" alt="ATHLETICS" class="tab-header-icon">
             </h3>
+        </div>
+        <div id="news-content" class="tab-content">
+            <table cellspacing="20" cellpadding="20" border="0" class="gray-table">
+                <tbody><tr>
+                    <td width="100%" valign="middle" class="no-select">
+                        <div style="text-align: center;">
+                            <div class="quick-filter-row">
+                                <input type="radio" name="news-span" id="newsLatestCheckbox" class="news-filter" checked>
+                                <label for="newsLatestCheckbox" class="hover-label">3 LATEST <span class="filter-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span></label>
+                                <input type="radio" name="news-span" id="newsAllCheckbox" class="news-filter">
+                                <label for="newsAllCheckbox" class="hover-label">ALL <span class="filter-icon"><i class="fa fa-list" aria-hidden="true"></i></span></label>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div id="news-container">
+                <p align="center" style="color: #6c757d; font-style: italic;">
+                    Loading news content...
+                </p>
+            </div>
         </div>
         <div id="athletics-content" class="tab-content" style="display: none;">
             <div id="athletics-container">
@@ -130,47 +127,48 @@
                                     <input type="checkbox" id="TRICheckbox" class="filter-checkbox" checked>
                                     <label for="TRICheckbox" class="hover-label">TRI <span class="filter-icon"><i class="fa fa-bicycle" aria-hidden="true"></i></span></label>
                                 </div>
-                                <p align="center">
-                                    <a href="../website/data/prc.pdf">parkrun-code</a> /
-                                    <a href="https://www.parkrun.org.uk/parkrunner/9401392/">parkrun-stat</a> /
-                                    <a href="https://www.strava.com/athletes/nicolay-r">strava</a>
-                                </p>
                             </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
-
-                  <!-- RESULTS: rows loaded from parkrun-results.jsonl (parkrun + Type:race) -->
-            <table width="100%" cellspacing="0" cellpadding="3" align="center" class="results-table">
+                <p align="center">
+                    <a href="../website/data/prc.pdf">parkrun-code</a> /
+                    <a href="https://www.parkrun.org.uk/parkrunner/9401392/">parkrun-stat</a> /
+                    <a href="https://www.strava.com/athletes/nicolay-r">strava</a>
+                </p>
+                <!-- RESULTS: rows loaded from parkrun-results.jsonl (parkrun + Type:race) -->
+                <table width="100%" cellspacing="0" cellpadding="3" align="center" class="results-table">
             </table>
             </div>
         </div>
+
+        <!-- Research -->
         <div id="professional-content" class="tab-content">
-        <table cellspacing="20" cellpadding="20" border="0" class="gray-table">
+          <table cellspacing="20" cellpadding="20" border="0" class="gray-table">
           <tbody><tr>
-            <td width="100%" valign="middle" class="no-select">
-                <div style="text-align: center;">
-                    <div class="quick-filter-row">
-                        <input type="checkbox" id="careerCheckbox" class="filter-checkbox">
-                        <label for="careerCheckbox" class="hover-label">CAREER <span class="filter-icon"><i class="fa fa-briefcase" aria-hidden="true"></i></span></label>
-                        <input type="checkbox" id="paperCheckbox" class="filter-checkbox">
-                        <label for="paperCheckbox" class="hover-label">PAPERS <span class="filter-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span></label>
-                        <input type="checkbox" id="presentationCheckbox" class="filter-checkbox">
-                        <label for="presentationCheckbox" class="hover-label">TALKS <span class="filter-icon"><i class="fa fa-microphone" aria-hidden="true"></i></span></label>
-                        <input type="checkbox" id="projectCheckbox" class="filter-checkbox">
-                        <label for="projectCheckbox" class="hover-label">PROJS <span class="filter-icon"><i class="fa fa-code" aria-hidden="true"></i></span></label>
-                        <input type="checkbox" id="schoolCheckbox" class="filter-checkbox">
-                        <label for="schoolCheckbox" class="hover-label">CERTS <span class="filter-icon"><i class="fa fa-graduation-cap" aria-hidden="true"></i></span></label>
-                    </div>
-                </div>
-                <p align="center" style="color: #6c757d; font-style: italic; margin-top: 8">
-                    Representative entries are <span class="highlight">highlighted</span>.
-                </p>
-            </td>
+              <td width="100%" valign="middle" class="no-select">
+                  <div style="text-align: center;">
+                      <div class="quick-filter-row">
+                          <input type="checkbox" id="careerCheckbox" class="filter-checkbox">
+                          <label for="careerCheckbox" class="hover-label">CAREER <span class="filter-icon"><i class="fa fa-briefcase" aria-hidden="true"></i></span></label>
+                          <input type="checkbox" id="paperCheckbox" class="filter-checkbox">
+                          <label for="paperCheckbox" class="hover-label">PAPERS <span class="filter-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span></label>
+                          <input type="checkbox" id="presentationCheckbox" class="filter-checkbox">
+                          <label for="presentationCheckbox" class="hover-label">TALKS <span class="filter-icon"><i class="fa fa-microphone" aria-hidden="true"></i></span></label>
+                          <input type="checkbox" id="projectCheckbox" class="filter-checkbox">
+                          <label for="projectCheckbox" class="hover-label">PROJS <span class="filter-icon"><i class="fa fa-code" aria-hidden="true"></i></span></label>
+                          <input type="checkbox" id="schoolCheckbox" class="filter-checkbox">
+                          <label for="schoolCheckbox" class="hover-label">CERTS <span class="filter-icon"><i class="fa fa-graduation-cap" aria-hidden="true"></i></span></label>
+                      </div>
+                  </div>
+                  <p align="center" style="color: #6c757d; font-style: italic; margin-top: 8">
+                      Representative entries are <span class="highlight">highlighted</span>.
+                  </p>
+              </td>
           </tr>
           </tbody>
-        </table>
+          </table>
 
           <table width="100%" cellspacing="0" cellpadding="5" border="0">
 
@@ -2944,6 +2942,7 @@
               </tr>
               </tbody>
         </table> 
+        </div>
 
         </td>
     </tr>

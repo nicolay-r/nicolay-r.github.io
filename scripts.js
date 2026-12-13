@@ -30,6 +30,9 @@ function getCheckboxCheckedStates(checkboxes) {
 function applyFilterTable(checkboxStates) {
     const rowsWithDataType = document.querySelectorAll('[data-type]');
     rowsWithDataType.forEach(function(row) {
+        if (!Object.prototype.hasOwnProperty.call(checkboxStates, row.dataset.type)) {
+            return;
+        }
         row.style.display = checkboxStates[row.dataset.type] ? '' : 'none';
     });
 
@@ -55,26 +58,17 @@ function updateDataTypeParam(checkboxes) {
     window.history.replaceState(null, '', url.href);
 }
 
+function checkboxesInPanel(panel) {
+    return panel ? Array.from(panel.querySelectorAll('.filter-checkbox')) : [];
+}
+
 function initializerTableFilters() {
-    var checkboxes = getFilterCheckboxes();
-
-    checkboxes.forEach(function(checkbox) {
+    getFilterCheckboxes().forEach(function(checkbox) {
         checkbox.addEventListener('change', function() {
-            ///////////////////////////////////////////////////////////////////////
-            // Checkbox states changing logic.
-            ///////////////////////////////////////////////////////////////////////
+            const checkboxes = checkboxesInPanel(this.closest('.tab-content'));
             const checkboxStates = getCheckboxCheckedStates(checkboxes);
-            checkSingleOrAll(checkboxes, checkboxStates, cbToCheck = this);
-
-            ///////////////////////////////////////////////////////////////////////
-            // Filtering.
-            ///////////////////////////////////////////////////////////////////////
-            const checkedStates = getCheckboxCheckedStates(checkboxes);
-            applyFilterTable(checkedStates);
-
-            ///////////////////////////////////////////////////////////////////////
-            // Updae data_type parameter in the URL.
-            ///////////////////////////////////////////////////////////////////////
+            checkSingleOrAll(checkboxes, checkboxStates, this);
+            applyFilterTable(getCheckboxCheckedStates(checkboxes));
             updateDataTypeParam(checkboxes);
         });
     });
@@ -113,84 +107,78 @@ function normalizeUrlFromRowId() {
     }
 }
 
+function panelsForRibbon(ribbon) {
+    return Array.from(ribbon.querySelectorAll('.tab-header[data-tab]'))
+        .map(header => document.getElementById(header.getAttribute('data-tab') + '-content'))
+        .filter(Boolean);
+}
+
+function selectPanelFilter(panel, preferredId, writeUrl) {
+    const checkboxes = checkboxesInPanel(panel);
+    if (!checkboxes.length) return;
+    const chosen = checkboxes.find(cb => cb.id === preferredId) || checkboxes[0];
+    checkSingle(checkboxes, chosen);
+    applyFilterTable(getCheckboxCheckedStates(checkboxes));
+    if (writeUrl) updateDataTypeParam(checkboxes);
+}
+
+function activateRibbonTab(header, options) {
+    const updateUrl = !options || options.updateUrl !== false;
+    const resetFilters = !options || options.resetFilters !== false;
+    const ribbon = header.closest('.tab-ribbon');
+    const headers = Array.from(ribbon.querySelectorAll('.tab-header[data-tab]'));
+    headers.forEach(item => item.classList.toggle('active', item === header));
+
+    const selectedTab = header.getAttribute('data-tab');
+    panelsForRibbon(ribbon).forEach(panel => {
+        panel.style.display = panel.id === selectedTab + '-content' ? 'block' : 'none';
+    });
+
+    if (selectedTab === 'athletics') {
+        loadAthleticsContent();
+    }
+
+    const panel = document.getElementById(selectedTab + '-content');
+    if (resetFilters && tabDefaultCheckbox[selectedTab]) {
+        selectPanelFilter(panel, tabDefaultCheckbox[selectedTab], updateUrl);
+    }
+
+    if (updateUrl && window.history && window.history.pushState) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', selectedTab);
+        window.history.pushState({ state: 'test' }, '', url.href);
+    }
+}
+
 function initializeTabRibbon() {
     normalizeUrlFromRowId();
 
-    const tabHeaders = document.querySelectorAll('.tab-ribbon .tab-header[data-tab]');
-    
-    tabHeaders.forEach(function(header) {
-        header.addEventListener('click', function() {
-            if (this.hidden) {
-                return;
-            }
-
-            // Remove active class from all tab headers
-            tabHeaders.forEach(h => h.classList.remove('active'));
-            
-            // Add active class to clicked tab header
-            this.classList.add('active');
-
-            // Get the tab type from data-tab attribute
-            const selectedTab = this.getAttribute('data-tab');
-
-            // Update the URL with the selected tab
-            const prevUrl = new URL(window.location.href);
-            const tabChanged = prevUrl.searchParams.get('tab') !== selectedTab;
-            if (window.history && window.history.pushState) {
-                prevUrl.searchParams.set('tab', selectedTab);
-                window.history.pushState({ state: "test" }, "", prevUrl.href);
-            }
-
-            // Hide all tab content
-            const tabContents = document.querySelectorAll('.tab-content');
-            tabContents.forEach(function(content) {
-                content.style.display = 'none';
+    document.querySelectorAll('.tab-ribbon').forEach(ribbon => {
+        ribbon.querySelectorAll('.tab-header[data-tab]').forEach(header => {
+            header.addEventListener('click', function() {
+                if (this.hidden) return;
+                const headers = this.closest('.tab-ribbon').querySelectorAll('.tab-header[data-tab]');
+                if (headers.length < 2 && this.classList.contains('active')) return;
+                activateRibbonTab(this);
             });
-            
-            // Show the selected tab content
-            const selectedContent = document.getElementById(selectedTab + '-content');
-            if (!selectedContent)
-                return;
-
-            selectedContent.style.display = 'block';
-            
-            // If switching to ATHLETICS tab, load athletics content
-            if (selectedTab === 'athletics') {
-                loadAthleticsContent();
-            }
-
-            var checkboxes = getFilterCheckboxes();
-
-            let cbId = tabDefaultCheckbox[selectedTab];
-
-            // Restore data_type parameter from the URL in the case of no tab change.
-            if (prevUrl.searchParams.has('data_type') && !tabChanged) {
-                const data_type = prevUrl.searchParams.get('data_type');
-                cbId = `${data_type}Checkbox`;
-            }
-
-            checkSingle(checkboxes, cbToCheck = checkboxes.find(cb => cb.id === cbId));
-            applyFilterTable(states = getCheckboxCheckedStates(checkboxes));
-
-            ///////////////////////////////////////////////////////////////////////
-            // Updae data_type parameter in the URL.
-            ///////////////////////////////////////////////////////////////////////
-            updateDataTypeParam(checkboxes);
         });
     });
 
-    // Setup the initial tab.
-    const currentUrl = new URL(window.location.href);
-    const tabName = currentUrl.searchParams.get('tab');
-    const availableTabHeaders = Array.from(tabHeaders).filter(header => !header.hidden);
-    const defaultHeader = availableTabHeaders.find(header => header.getAttribute('data-tab') === 'professional');
-    if (tabName) {
-        const selectedHeader = availableTabHeaders.find(header => header.getAttribute('data-tab') === tabName);
-        (selectedHeader || defaultHeader || availableTabHeaders[0]).click();
+    selectPanelFilter(document.getElementById('professional-content'), 'careerCheckbox', false);
+    selectPanelFilter(document.getElementById('athletics-content'), '5KCheckbox', false);
+
+    const url = new URL(window.location.href);
+    const dataType = url.searchParams.get('data_type');
+    if (dataType) {
+        const checkbox = document.getElementById(`${dataType}Checkbox`);
+        const panel = checkbox && checkbox.closest('.tab-content');
+        if (panel) selectPanelFilter(panel, checkbox.id, false);
     }
-    else {
-        (defaultHeader || availableTabHeaders[0]).click();
-    }
+
+    const upperRibbon = document.querySelector('.tab-ribbon');
+    const initialTab = url.searchParams.get('tab') === 'athletics' ? 'athletics' : 'news';
+    const header = upperRibbon.querySelector(`[data-tab="${initialTab}"]`);
+    if (header) activateRibbonTab(header, { updateUrl: false, resetFilters: false });
 }
 
 

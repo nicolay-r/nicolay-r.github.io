@@ -394,10 +394,6 @@ div[id="card-content"] {
     z-index: 2;
 }
 
-.news-tab-header {
-    cursor: default;
-}
-
 .tab-content {
     position: relative;
     z-index: 0;
