@@ -208,7 +208,9 @@ label {
     background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path fill='white' d='M10 8.64L15.27 12 10 15.36V8.64M8 5v14l11-7L8 5z'/></svg>");
 }
 
-.gray-table {
+.tab-info {
+   position: sticky;
+   top: 0;
    width: 100%;
    border-collapse: collapse;
    margin: 0 auto;
@@ -216,16 +218,16 @@ label {
    z-index: 0;
 }
 
-.gray-table td, .gray-table th {
+.tab-info td, .tab-info th {
   border: 1px solid #f6f6f6;
   padding: 10px;
 }
 
-.gray-table tr:nth-child(odd) {
+.tab-info tr:nth-child(odd) {
   background-color: #fefefe; /* Light gray */
 }
 
-.gray-table tr:nth-child(even) {
+.tab-info tr:nth-child(even) {
   background-color: #ffffff; /* White */
 }
 
@@ -403,7 +405,7 @@ div[id="card-content"] {
     z-index: 0;
 }
 
-.gray-table-cell {
+.tab-info-cell {
     border: 1px solid #f6f6f6;
     padding: 6px 12px;
     font-size: 14px;
