@@ -43,10 +43,14 @@
         max-width: 100%;
     }
 
-    /* Card separation (same line as desktop) */
+    /* Card separation (same line as desktop). Project cards have no line. */
     #professional-content tbody[data-type] + tbody[data-type] > tr > td {
         border-top: 1px solid #e9ecef;
         padding-top: 10px;
+    }
+
+    #professional-content tbody[data-type] + tbody[data-type="project"] > tr > td {
+        border-top: none;
     }
 }
 
@@ -134,6 +138,10 @@
         margin-top: 10px;
         padding-top: 10px;
         border-top: 1px solid #e9ecef;
+    }
+
+    #professional-content tbody[data-type]:has(#card-logo) + tbody[data-type="project"]:has(#card-logo) {
+        border-top: none;
     }
 
     tbody[data-type]:has(#card-logo) tr {

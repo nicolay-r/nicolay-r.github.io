@@ -245,11 +245,15 @@ div[id="card-content"] {
   font-weight: 700;
 }
 
-/* Card separation between profile entries (desktop) */
+/* Card separation between profile entries (desktop). Project cards have no line. */
 @media screen and (min-width: 601px) {
   #professional-content tbody[data-type] + tbody[data-type] > tr > td {
     border-top: 1px solid #e9ecef;
     padding-top: 10px;
+  }
+
+  #professional-content tbody[data-type] + tbody[data-type="project"] > tr > td {
+    border-top: none;
   }
 }
 
