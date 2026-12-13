@@ -1,9 +1,10 @@
 #card-logo {
-    max-width: 120px;
+    max-width: 100px;
 }
 
 #card-logo img {
-    max-width: 120px;
+    /* 100px keeps logo + padding + the 400px text column inside the 520px page. */
+    max-width: 100px;
     min-width: 0;
     width: auto;
     height: auto;

@@ -42,7 +42,6 @@ function applyFilterTable(checkboxStates) {
 }
 
 const tabDefaultCheckbox = {
-    "professional": "careerCheckbox",
     "athletics": "5KCheckbox",
 };
 
@@ -90,7 +89,8 @@ function normalizeUrlFromRowId() {
     if (!tbody || !tabContent || !tabContent.id.endsWith('-content')) return;
 
     const resolvedDataType = tbody.getAttribute('data-type');
-    const resolvedTab = tabContent.id.slice(0, -'-content'.length);
+    let resolvedTab = tabContent.id.slice(0, -'-content'.length);
+    if (resolvedTab === 'news') resolvedTab = 'professional';
     if (!resolvedDataType || !resolvedTab) return;
 
     let changed = false;
@@ -105,12 +105,6 @@ function normalizeUrlFromRowId() {
     if (changed) {
         window.history.replaceState(null, '', url.href);
     }
-}
-
-function panelsForRibbon(ribbon) {
-    return Array.from(ribbon.querySelectorAll('.tab-header[data-tab]'))
-        .map(header => document.getElementById(header.getAttribute('data-tab') + '-content'))
-        .filter(Boolean);
 }
 
 function selectPanelFilter(panel, preferredId, writeUrl) {
@@ -130,9 +124,13 @@ function activateRibbonTab(header, options) {
     headers.forEach(item => item.classList.toggle('active', item === header));
 
     const selectedTab = header.getAttribute('data-tab');
-    panelsForRibbon(ribbon).forEach(panel => {
-        panel.style.display = panel.id === selectedTab + '-content' ? 'block' : 'none';
-    });
+    const showProfessional = selectedTab !== 'athletics';
+    const news = document.getElementById('news-content');
+    const about = document.getElementById('professional-content');
+    const athletics = document.getElementById('athletics-content');
+    if (news) news.style.display = showProfessional ? 'block' : 'none';
+    if (about) about.style.display = showProfessional ? 'block' : 'none';
+    if (athletics) athletics.style.display = showProfessional ? 'none' : 'block';
 
     if (selectedTab === 'athletics') {
         loadAthleticsContent();
@@ -168,6 +166,10 @@ function initializeTabRibbon() {
     selectPanelFilter(document.getElementById('athletics-content'), '5KCheckbox', false);
 
     const url = new URL(window.location.href);
+    if (url.searchParams.get('tab') === 'news' && window.history && window.history.replaceState) {
+        url.searchParams.set('tab', 'professional');
+        window.history.replaceState(null, '', url.href);
+    }
     const dataType = url.searchParams.get('data_type');
     if (dataType) {
         const checkbox = document.getElementById(`${dataType}Checkbox`);
@@ -176,7 +178,7 @@ function initializeTabRibbon() {
     }
 
     const upperRibbon = document.querySelector('.tab-ribbon');
-    const initialTab = url.searchParams.get('tab') === 'athletics' ? 'athletics' : 'news';
+    const initialTab = url.searchParams.get('tab') === 'athletics' ? 'athletics' : 'professional';
     const header = upperRibbon.querySelector(`[data-tab="${initialTab}"]`);
     if (header) activateRibbonTab(header, { updateUrl: false, resetFilters: false });
 }
