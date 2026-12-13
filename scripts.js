@@ -63,10 +63,10 @@ function checkboxesInPanel(panel) {
 
 function scrollPanelToTop(panel) {
     if (!panel) return;
-    // Wait a frame so row show/hide and scroll anchoring settle before measuring.
     requestAnimationFrame(() => {
-        const top = panel.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        const top = Math.max(0, panel.getBoundingClientRect().top + window.scrollY);
+        setPageTail(top);
+        window.scrollTo({ top, behavior: 'smooth' });
     });
 }
 
@@ -77,6 +77,7 @@ function initializerTableFilters(panelSelector) {
             const checkboxes = checkboxesInPanel(panel);
             const checkboxStates = getCheckboxCheckedStates(checkboxes);
             checkSingleOrAll(checkboxes, checkboxStates, this);
+            expandPageTail();
             applyFilterTable(getCheckboxCheckedStates(checkboxes));
             updateDataTypeParam(checkboxes);
             scrollPanelToTop(panel);
@@ -377,6 +378,7 @@ function applyNewsQuickFilter() {
 function initializeNewsQuickFilter(panelSelector) {
     document.querySelectorAll('input[name="news-span"]').forEach(input => {
         input.addEventListener('change', function() {
+            expandPageTail();
             applyNewsQuickFilter();
             scrollPanelToTop(this.closest(panelSelector));
         });
@@ -944,6 +946,7 @@ function enrichProjectCardsWithGithubStats() {
     applyProjectCardHighlights();
 }
 
+watchPageTail();
 initializerTableFilters('.tab-content');
 initializeTabRibbon('.tab-content');
 scrollToSharedRow();

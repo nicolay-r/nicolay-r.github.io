@@ -4,6 +4,14 @@ html {
     scroll-behavior: smooth;
 }
 
+/* Room after the content while a short list is scrolled into place.
+   The script shrinks this back once the page scrolls up. */
+body::after {
+    content: '';
+    display: block;
+    height: var(--page-tail, 0px);
+}
+
 /* ABOUT and ATHLETICS share this table. Without a set width it
    shrinks to whichever tab is visible. */
 body > table {
