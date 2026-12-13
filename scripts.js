@@ -61,14 +61,25 @@ function checkboxesInPanel(panel) {
     return panel ? Array.from(panel.querySelectorAll('.filter-checkbox')) : [];
 }
 
+function scrollPanelToTop(panel) {
+    if (!panel) return;
+    // Wait a frame so row show/hide and scroll anchoring settle before measuring.
+    requestAnimationFrame(() => {
+        const top = panel.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+}
+
 function initializerTableFilters(panelSelector) {
     getFilterCheckboxes().forEach(function(checkbox) {
         checkbox.addEventListener('change', function() {
-            const checkboxes = checkboxesInPanel(this.closest(panelSelector));
+            const panel = this.closest(panelSelector);
+            const checkboxes = checkboxesInPanel(panel);
             const checkboxStates = getCheckboxCheckedStates(checkboxes);
             checkSingleOrAll(checkboxes, checkboxStates, this);
             applyFilterTable(getCheckboxCheckedStates(checkboxes));
             updateDataTypeParam(checkboxes);
+            scrollPanelToTop(panel);
         });
     });
 }
@@ -363,9 +374,12 @@ function applyNewsQuickFilter() {
     });
 }
 
-function initializeNewsQuickFilter() {
+function initializeNewsQuickFilter(panelSelector) {
     document.querySelectorAll('input[name="news-span"]').forEach(input => {
-        input.addEventListener('change', applyNewsQuickFilter);
+        input.addEventListener('change', function() {
+            applyNewsQuickFilter();
+            scrollPanelToTop(this.closest(panelSelector));
+        });
     });
     applyNewsQuickFilter();
 }
@@ -935,5 +949,5 @@ initializeTabRibbon('.tab-content');
 scrollToSharedRow();
 initializeCardActions();
 enrichProjectCardsWithGithubStats();
-initializeNewsQuickFilter();
+initializeNewsQuickFilter('.tab-content');
 loadNewsContent();
