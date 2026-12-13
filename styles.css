@@ -215,12 +215,15 @@ label {
    border-collapse: collapse;
    margin: 0 auto;
    margin-top: -1px;
-   z-index: 0;
+   /* Above the news fade overlay, which is a later sibling at z-index auto. */
+   z-index: 1;
+   background-color: #ffffff;
 }
 
 .tab-info td, .tab-info th {
   border: 1px solid #f6f6f6;
   padding: 10px;
+  background-color: #ffffff;
 }
 
 .tab-info tr:nth-child(odd) {
