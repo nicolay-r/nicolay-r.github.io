@@ -196,63 +196,6 @@ function initializeTabRibbon() {
     }
 }
 
-function initializeAiTabAvailability() {
-    const aiHeader = document.querySelector('.tab-header-ai[data-tab="ai"]');
-    if (!aiHeader || !window.fetch) {
-        return Promise.resolve();
-    }
-
-    aiHeader.hidden = true;
-
-    const controller = window.AbortController ? new AbortController() : null;
-    const timeoutId = controller ? window.setTimeout(function() {
-        controller.abort();
-    }, 2500) : null;
-
-    return fetch('https://ai.nicolayr.com/', {
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined,
-    })
-        .then(function(response) {
-            aiHeader.hidden = response.status === 502;
-        })
-        .catch(function() {
-            aiHeader.hidden = true;
-        })
-        .finally(function() {
-            if (timeoutId) {
-                window.clearTimeout(timeoutId);
-            }
-        });
-}
-
-function initializeAiChatForm() {
-    const form = document.getElementById('ai-chat-form');
-    const input = document.getElementById('ai-chat-input');
-    const messages = document.getElementById('ai-chat-messages');
-
-    if (!form || !input || !messages) {
-        return;
-    }
-
-    form.addEventListener('submit', function(event) {
-        event.preventDefault();
-
-        const text = input.value.trim();
-        if (!text) {
-            return;
-        }
-
-        const userMessage = document.createElement('div');
-        userMessage.className = 'ai-chat-message ai-chat-message-user';
-        userMessage.textContent = text;
-        messages.appendChild(userMessage);
-
-        input.value = '';
-        input.focus();
-        messages.scrollTop = messages.scrollHeight;
-    });
-}
 
 function loadNewsContent() {
     const newsContainer = document.getElementById('news-container');
@@ -1177,11 +1120,8 @@ function enrichProjectCardsWithGithubStats() {
     applyProjectCardHighlights();
 }
 
-initializeAiTabAvailability().finally(function() {
-    initializeTabRibbon();
-    scrollToSharedRow();
-});
-initializeAiChatForm();
+initializeTabRibbon();
+scrollToSharedRow();
 initializeCardActions();
 enrichProjectCardsWithGithubStats();
 loadNewsContent();
