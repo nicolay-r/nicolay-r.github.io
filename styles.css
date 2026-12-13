@@ -4,6 +4,14 @@ html {
     scroll-behavior: smooth;
 }
 
+/* ABOUT and ATHLETICS share this table. Without a set width it
+   shrinks to whichever tab is visible. */
+body > table {
+    width: 520px;
+    max-width: 100%;
+    table-layout: fixed;
+}
+
 .mono-emoji {
     font-family: initial;
     color: gray;
@@ -90,8 +98,7 @@ papertitle {
 
 @media screen and (max-width: 600px) {
   .hover-label,
-  label,
-  .news-row {
+  label {
     transition: none;
   }
 
@@ -132,9 +139,16 @@ span.highlight {
   background-color: #ffffd0;
 }
 
-.filter-checkbox {
+.filter-checkbox,
+.news-filter {
     margin: 2px 2px 2px 0px;
     display: none;
+}
+
+input.news-filter:checked + .hover-label {
+    margin: 0 0 2 0;
+    background-color: #0056b3;
+    color: white;
 }
 
 /* Style the label as a button */
@@ -380,6 +394,10 @@ div[id="card-content"] {
     z-index: 2;
 }
 
+.news-tab-header {
+    cursor: default;
+}
+
 .tab-content {
     position: relative;
     z-index: 0;
@@ -506,4 +524,107 @@ img{
 .expand-link:hover,
 .expand-link:focus-visible {
     color: #495057;
+}
+
+.news-content,
+#news-container {
+    /* Fill the column without asking the auto-sized page table to grow.
+       A plain width:100% / max-width lets the news rows widen the page
+       once they replace the loading line. */
+    width: 0;
+    min-width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.news-content {
+    margin: 2px auto 0 auto;
+    font-family: 'Lato', Verdana, Helvetica, sans-serif;
+}
+
+#news-container {
+    margin: 0 auto 4px auto;
+}
+
+#news-container.is-latest {
+    position: relative;
+}
+
+#news-container.is-latest::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 18%,
+        rgba(255, 255, 255, 0.72) 68%,
+        #ffffff 100%
+    );
+}
+
+.news-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 2px auto 0 auto;
+    position: relative;
+    z-index: 0;
+}
+
+.news-row {
+    transition: background-color 0.3s ease;
+}
+
+.news-row:hover {
+    background-color: #f8f9fa;
+}
+
+.news-row:nth-child(even) {
+    background-color: #fefefe;
+}
+
+.news-row:nth-child(even):hover {
+    background-color: #f0f0f0;
+}
+
+.news-date-cell,
+.news-content-cell {
+    padding: 1px 8px 1px 0;
+    font-size: 13px;
+    line-height: 1.15;
+    vertical-align: top;
+}
+
+.news-date-cell {
+    width: 92px;
+    color: #6c757d;
+    text-align: left;
+}
+
+.news-date-cell small {
+    font-size: 11px;
+    line-height: 1.1;
+}
+
+.news-content-cell {
+    color: #495057;
+    overflow-wrap: anywhere;
+}
+
+.news-content-cell a {
+    font-size: inherit;
+}
+
+@media screen and (max-width: 600px) {
+    .news-date-cell {
+        width: 76px;
+        font-size: 12px;
+    }
+
+    .news-date-cell,
+    .news-content-cell {
+        padding: 1px 6px 1px 0;
+    }
 }

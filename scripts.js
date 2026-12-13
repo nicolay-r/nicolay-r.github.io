@@ -116,7 +116,7 @@ function normalizeUrlFromRowId() {
 function initializeTabRibbon() {
     normalizeUrlFromRowId();
 
-    const tabHeaders = document.querySelectorAll('.tab-header');
+    const tabHeaders = document.querySelectorAll('.tab-ribbon .tab-header[data-tab]');
     
     tabHeaders.forEach(function(header) {
         header.addEventListener('click', function() {
@@ -158,9 +158,6 @@ function initializeTabRibbon() {
             if (selectedTab === 'athletics') {
                 loadAthleticsContent();
             }
-            if (selectedTab === 'news') {
-                loadNewsContent();
-            }
 
             var checkboxes = getFilterCheckboxes();
 
@@ -197,36 +194,6 @@ function initializeTabRibbon() {
 }
 
 
-function loadNewsContent() {
-    const newsContainer = document.getElementById('news-container');
-    if (!newsContainer) {
-        return;
-    }
-    
-    if (!newsContainer.innerHTML.includes('Loading news content...')) {
-        initializeNewsYearFilter();
-        return; // Content already loaded
-    }
-    
-    fetch('https://raw.githubusercontent.com/nicolay-r/nicolay-r/refs/heads/master/README.md')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Failed to load news content');
-            }
-            return response.text();
-        })
-        .then(text => {
-            // Parse the text content and format it as HTML
-            const formattedContent = formatNewsContent(text);
-            newsContainer.innerHTML = formattedContent;
-            initializeNewsYearFilter();
-        })
-        .catch(error => {
-            console.error('Error loading news content:', error);
-            newsContainer.innerHTML = '<p align="center" style="color: #dc3545; font-style: italic;">Error loading news content. Please try again later.</p>';
-        });
-}
-
 function loadAthleticsContent() {
     const athleticsContainer = document.getElementById('athletics-container');
     
@@ -242,276 +209,6 @@ function loadAthleticsContent() {
             </div>
         </div>
     `;
-}
-
-function formatNewsContent(text) {
-    const lines = text.split('\n');
-    let html = '<div class="news-content">';
-    html += '<table class="news-table">';
-    html += '<tbody>';
-    
-    // Find the starting line with "### The most recent"
-    let startIndex = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trim().includes('### The most recent')) {
-            startIndex = i+1;
-            break;
-        }
-    }
-    
-    // If not found, start from beginning
-    if (startIndex === -1) {
-        startIndex = 0;
-    }
-    
-    let rowCount = 0;
-    
-    for (let i = startIndex; i < lines.length; i++) {
-        const line = lines[i].trim();
-        
-        // Skip empty lines
-        if (line === '') {
-            continue;
-        }
-        
-        // Skip lines that don't start with asterisk
-        if (!line.startsWith('*')) {
-            continue;
-        }
-
-        let rowClass = 'news-row';
-        let dateCellClass = 'news-date-cell';
-        let contentCellClass = 'news-content-cell';
-
-        // Parse date and content from the line
-        const { date, content, dateString, year } = parseNewsLine(line);
-        const newsDateAttribute = dateString ? ` data-news-date="${dateString}"` : '';
-        const newsYearAttribute = Number.isInteger(year) ? ` data-news-year="${year}"` : '';
-
-        // Create a table row with two columns
-        html += `<tr class="${rowClass}"${newsDateAttribute}${newsYearAttribute}>`;
-        html += `<td class="${dateCellClass}">${date}</td>`;
-        html += `<td class="${contentCellClass}">${formatMarkdown(content)}</td>`;
-        html += '</tr>';
-        
-        rowCount++;
-    }
-    
-    html += '</tbody>';
-    html += '</table>';
-    html += '</div>';
-    return html;
-}
-
-function initializeNewsYearFilter() {
-    const filter = document.getElementById('news-year-filter');
-    const minInput = document.getElementById('news-year-min');
-    const maxInput = document.getElementById('news-year-max');
-    const range = document.getElementById('news-year-range');
-    const minLabel = document.getElementById('news-year-min-label');
-    const maxLabel = document.getElementById('news-year-max-label');
-    const summary = document.getElementById('news-year-filter-summary');
-
-    if (!filter || !minInput || !maxInput || !range || !minLabel || !maxLabel || !summary) {
-        return;
-    }
-
-    const rows = Array.from(document.querySelectorAll('#news-container .news-row[data-news-year]'));
-    const years = rows
-        .map(row => parseInt(row.dataset.newsYear, 10))
-        .filter(year => Number.isInteger(year));
-
-    if (years.length === 0) {
-        filter.hidden = true;
-        return;
-    }
-
-    const earliestYear = Math.min(...years);
-    const latestYear = Math.max(...years);
-    const wasInitialized = filter.dataset.initialized === 'true';
-    const previousMinYear = parseInt(minInput.value, 10);
-    const previousMaxYear = parseInt(maxInput.value, 10);
-
-    [minInput, maxInput].forEach(input => {
-        input.min = earliestYear;
-        input.max = latestYear;
-        input.step = 1;
-        input.disabled = earliestYear === latestYear;
-    });
-
-    minInput.value = wasInitialized && Number.isInteger(previousMinYear)
-        ? clampYear(previousMinYear, earliestYear, latestYear)
-        : earliestYear;
-    maxInput.value = wasInitialized && Number.isInteger(previousMaxYear)
-        ? clampYear(previousMaxYear, earliestYear, latestYear)
-        : latestYear;
-
-    filter.dataset.earliestYear = earliestYear;
-    filter.dataset.latestYear = latestYear;
-    filter.dataset.initialized = 'true';
-    filter.hidden = false;
-
-    if (filter.dataset.listenersBound !== 'true') {
-        [minInput, maxInput].forEach(input => {
-            input.addEventListener('input', function() {
-                setActiveNewsYearSlider(input);
-                applyNewsYearFilter();
-            });
-            input.addEventListener('focus', function() {
-                setActiveNewsYearSlider(input);
-            });
-            input.addEventListener('pointerdown', function() {
-                setActiveNewsYearSlider(input);
-            });
-        });
-        filter.dataset.listenersBound = 'true';
-    }
-
-    applyNewsYearFilter();
-}
-
-function clampYear(year, earliestYear, latestYear) {
-    return Math.min(Math.max(year, earliestYear), latestYear);
-}
-
-function setActiveNewsYearSlider(activeInput) {
-    const minInput = document.getElementById('news-year-min');
-    const maxInput = document.getElementById('news-year-max');
-    if (!minInput || !maxInput) {
-        return;
-    }
-
-    minInput.classList.toggle('is-active', activeInput === minInput);
-    maxInput.classList.toggle('is-active', activeInput === maxInput);
-}
-
-function applyNewsYearFilter() {
-    const filter = document.getElementById('news-year-filter');
-    const minInput = document.getElementById('news-year-min');
-    const maxInput = document.getElementById('news-year-max');
-    const range = document.getElementById('news-year-range');
-    const minLabel = document.getElementById('news-year-min-label');
-    const maxLabel = document.getElementById('news-year-max-label');
-    const summary = document.getElementById('news-year-filter-summary');
-
-    if (!filter || !minInput || !maxInput || !range || !minLabel || !maxLabel || !summary) {
-        return;
-    }
-
-    const earliestYear = parseInt(filter.dataset.earliestYear, 10);
-    const latestYear = parseInt(filter.dataset.latestYear, 10);
-    if (!Number.isInteger(earliestYear) || !Number.isInteger(latestYear)) {
-        return;
-    }
-
-    let selectedEarliestYear = parseInt(minInput.value, 10);
-    let selectedLatestYear = parseInt(maxInput.value, 10);
-
-    if (selectedEarliestYear > selectedLatestYear) {
-        if (document.activeElement === minInput) {
-            selectedLatestYear = selectedEarliestYear;
-            maxInput.value = selectedLatestYear;
-        } else {
-            selectedEarliestYear = selectedLatestYear;
-            minInput.value = selectedEarliestYear;
-        }
-    }
-
-    minLabel.textContent = selectedEarliestYear;
-    maxLabel.textContent = selectedLatestYear;
-
-    const rows = Array.from(document.querySelectorAll('#news-container .news-row'));
-    let visibleCount = 0;
-    rows.forEach(row => {
-        const rowYear = parseInt(row.dataset.newsYear, 10);
-        const shouldShow = !Number.isInteger(rowYear)
-            || (rowYear >= selectedEarliestYear && rowYear <= selectedLatestYear);
-
-        row.style.display = shouldShow ? '' : 'none';
-        if (shouldShow) {
-            visibleCount++;
-        }
-    });
-
-    const yearSpan = latestYear - earliestYear || 1;
-    const startPercent = ((selectedEarliestYear - earliestYear) / yearSpan) * 100;
-    const endPercent = ((selectedLatestYear - earliestYear) / yearSpan) * 100;
-    range.style.setProperty('--range-start', `${startPercent}%`);
-    range.style.setProperty('--range-end', `${endPercent}%`);
-
-    const itemWord = visibleCount === 1 ? 'item' : 'items';
-    summary.textContent = selectedEarliestYear === earliestYear && selectedLatestYear === latestYear
-        ? `Showing all news (${visibleCount} ${itemWord})`
-        : `Showing ${visibleCount} news ${itemWord} from ${selectedEarliestYear}-${selectedLatestYear}`;
-}
-
-function getDateColor(dateString) {
-    // Parse DD/MM/YYYY format
-    const [day, month, year] = dateString.split('/');
-    const date = new Date(year, month - 1, day);
-    const now = new Date();
-    
-    // Calculate days difference (positive for past dates, negative for future)
-    const diffMs = now - date;
-    const diffDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
-    
-    // If future date, use blue
-    if (diffMs < 0) {
-        return '#007bff'; // Blue for upcoming events
-    }
-    
-    // If older than 1 year (365 days), use gray
-    if (diffDays >= 365) {
-        return '#6c757d'; // Gray for old news
-    }
-    
-    // Calculate color gradient from green to gray
-    // Interpolate between bright green (#28a745) and gray (#6c757d)
-    // Based on how close to 365 days we are
-    const ratio = diffDays / 365; // 0 = recent, 1 = 1 year old
-    
-    // Bright green RGB: (40, 167, 69)
-    // Gray RGB: (108, 117, 125)
-    const r1 = 40, g1 = 167, b1 = 69;  // Green
-    const r2 = 108, g2 = 117, b2 = 125; // Gray
-    
-    // Interpolate
-    const r = Math.round(r1 + (r2 - r1) * ratio);
-    const g = Math.round(g1 + (g2 - g1) * ratio);
-    const b = Math.round(b1 + (b2 - b1) * ratio);
-    
-    return `rgb(${r}, ${g}, ${b})`;
-}
-
-function parseNewsLine(line) {
-    // Remove initial asterisk and whitespace
-    let content = line.replace(/^\s*\*\s*/, '');
-    
-    // Regular expression to match **DD/MM/YYYY:** format at the beginning
-    const dateRegex = /^(\*\*\d{2}\/\d{2}\/\d{4}:\*\*)\s+(.*)$/;
-    const match = content.match(dateRegex);
-    
-    if (match) {
-        const dateString = match[1].replace('**', '').replace(':**', ''); // DD/MM/YYYY
-        const relativeTime = formatRelativeTime(dateString);
-        const formattedDate = formatDate(dateString);
-        const dateColor = getDateColor(dateString);
-        
-        return {
-            date: `<span style="color: ${dateColor};">${relativeTime}<br><small>${formattedDate}</small></span>`,
-            content: match[2], // rest of the content
-            dateString: dateString,
-            year: parseInt(dateString.split('/')[2], 10)
-        };
-    } else {
-        // If no date found, return empty date and full content
-        return {
-            date: '',
-            content: content,
-            dateString: '',
-            year: null
-        };
-    }
 }
 
 function formatRelativeTime(dateString) {
@@ -551,37 +248,136 @@ function formatRelativeTime(dateString) {
 }
 
 function formatDate(dateString) {
-    // Parse DD/MM/YYYY format
     const [day, month, year] = dateString.split('/');
     const date = new Date(year, month - 1, day);
-    
-    // Format as "DD MMM YYYY" (e.g., "15 Mar 2024")
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    
-    return `${day} ${monthNames[month - 1]} ${year}`;
+    return `${day} ${monthNames[date.getMonth()]} ${year}`;
+}
+
+function getDateColor(dateString) {
+    const [day, month, year] = dateString.split('/');
+    const date = new Date(year, month - 1, day);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+
+    if (diffMs < 0) {
+        return '#007bff';
+    }
+    if (diffDays >= 365) {
+        return '#6c757d';
+    }
+
+    const ratio = diffDays / 365;
+    const r = Math.round(40 + (108 - 40) * ratio);
+    const g = Math.round(167 + (117 - 167) * ratio);
+    const b = Math.round(69 + (125 - 69) * ratio);
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+function parseNewsLine(line) {
+    let content = line.replace(/^\s*\*\s*/, '');
+    const dateRegex = /^(\*\*\d{2}\/\d{2}\/\d{4}:\*\*)\s+(.*)$/;
+    const match = content.match(dateRegex);
+
+    if (!match) {
+        return { date: '', content: content, dateString: '', year: null };
+    }
+
+    const dateString = match[1].replace('**', '').replace(':**', '');
+    const dateColor = getDateColor(dateString);
+    return {
+        date: `<span style="color: ${dateColor};">${formatRelativeTime(dateString)}<br><small>${formatDate(dateString)}</small></span>`,
+        content: match[2],
+        dateString: dateString,
+        year: parseInt(dateString.split('/')[2], 10)
+    };
 }
 
 function formatMarkdown(text) {
-    // Remove initial asterisk from bullet list items
     text = text.replace(/^\s*\*\s*/, '');
-    
-    // Convert markdown bold syntax to HTML
-    // Handle **text** and __text__ patterns
     text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     text = text.replace(/__(.*?)__/g, '<strong>$1</strong>');
-    
-    // Convert markdown italic syntax to HTML
-    // Handle *text* and _text_ patterns (but not if they're part of bold)
     text = text.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
     text = text.replace(/(?<!_)_([^_]+)_(?!_)/g, '<em>$1</em>');
-    
-    // Convert markdown links [text](url) to HTML
     text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-
     text = text.replace(/\p{Extended_Pictographic}/gu, '<span class="mono-emoji">$&</span>');
-
     return text;
+}
+
+function formatNewsContent(text) {
+    const lines = text.split('\n');
+    let html = '<div class="news-content">';
+    html += '<table class="news-table"><tbody>';
+
+    let startIndex = 0;
+    for (let i = 0; i < lines.length; i++) {
+        if (lines[i].trim().includes('### The most recent')) {
+            startIndex = i + 1;
+            break;
+        }
+    }
+
+    for (let i = startIndex; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line === '' || !line.startsWith('*')) {
+            continue;
+        }
+
+        const { date, content, dateString, year } = parseNewsLine(line);
+        const newsDateAttribute = dateString ? ` data-news-date="${dateString}"` : '';
+        const newsYearAttribute = Number.isInteger(year) ? ` data-news-year="${year}"` : '';
+        html += `<tr class="news-row"${newsDateAttribute}${newsYearAttribute}>`;
+        html += `<td class="news-date-cell">${date}</td>`;
+        html += `<td class="news-content-cell">${formatMarkdown(content)}</td>`;
+        html += '</tr>';
+    }
+
+    html += '</tbody></table></div>';
+    return html;
+}
+
+function applyNewsQuickFilter() {
+    const latestOnly = !!document.getElementById('newsLatestCheckbox')?.checked;
+    const newsContainer = document.getElementById('news-container');
+    if (newsContainer) {
+        newsContainer.classList.toggle('is-latest', latestOnly);
+    }
+    document.querySelectorAll('#news-container .news-row').forEach((row, index) => {
+        row.style.display = !latestOnly || index < 3 ? '' : 'none';
+    });
+}
+
+function initializeNewsQuickFilter() {
+    document.querySelectorAll('input[name="news-span"]').forEach(input => {
+        input.addEventListener('change', applyNewsQuickFilter);
+    });
+    applyNewsQuickFilter();
+}
+
+function loadNewsContent() {
+    const newsContainer = document.getElementById('news-container');
+    if (!newsContainer || !newsContainer.innerHTML.includes('Loading news content...')) {
+        applyNewsQuickFilter();
+        return;
+    }
+
+    fetch('https://raw.githubusercontent.com/nicolay-r/nicolay-r/refs/heads/master/README.md')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to load news content');
+            }
+            return response.text();
+        })
+        .then(text => {
+            newsContainer.innerHTML = formatNewsContent(text);
+            applyNewsQuickFilter();
+        })
+        .catch(error => {
+            console.error('Error loading news content:', error);
+            newsContainer.innerHTML = '<p align="center" style="color: #dc3545; font-style: italic;">Error loading news content. Please try again later.</p>';
+        });
 }
 
 function initializeCardActions() {
@@ -1124,4 +920,5 @@ initializeTabRibbon();
 scrollToSharedRow();
 initializeCardActions();
 enrichProjectCardsWithGithubStats();
+initializeNewsQuickFilter();
 loadNewsContent();

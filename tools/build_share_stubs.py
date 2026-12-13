@@ -2,7 +2,7 @@
 """Generate per-row share stubs for social-media crawlers (LinkedIn, X/Twitter, ...).
 
 Reads ``index.html``, walks every ``<tbody data-type="..."><tr id="...">`` inside
-``#professional-content`` (athletics / news rows are dynamic and skipped), and
+``#professional-content`` (athletics rows are dynamic and skipped), and
 emits a static ``share/<id>.html`` page with row-specific Open Graph / Twitter
 Card meta tags. Each stub redirects human visitors to the canonical URL while
 preserving any extra query parameters (utm_*, ref, ...) appended to the share

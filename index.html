@@ -3,7 +3,6 @@
     <style type="text/css" id="dark-mode-custom-style"></style>
 <head>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="styles-news.css">
   <link rel="stylesheet" href="styles-assistant.css">
   <link rel="stylesheet" href="styles-github-repo-card.css">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -81,31 +80,36 @@
              <br/>
         </p>
 
+        <div class="tab-ribbon">
+            <h3 class="tab-header active news-tab-header">NEWS</h3>
+        </div>
+        <table cellspacing="20" cellpadding="20" border="0" class="gray-table">
+          <tbody><tr>
+            <td width="100%" valign="middle" class="no-select">
+                <div style="text-align: center;">
+                    <div class="quick-filter-row">
+                        <input type="radio" name="news-span" id="newsLatestCheckbox" class="news-filter" checked>
+                        <label for="newsLatestCheckbox" class="hover-label">3 LATEST <span class="filter-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span></label>
+                        <input type="radio" name="news-span" id="newsAllCheckbox" class="news-filter">
+                        <label for="newsAllCheckbox" class="hover-label">ALL <span class="filter-icon"><i class="fa fa-list" aria-hidden="true"></i></span></label>
+                    </div>
+                </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        <div id="news-container">
+            <p align="center" style="color: #6c757d; font-style: italic;">
+                Loading news content...
+            </p>
+        </div>
+
         <!-- Research -->
         <div class="tab-ribbon">
             <h3 class="tab-header active" data-tab="professional">ABOUT</h3>
-            <h3 class="tab-header" data-tab="news">NEWS</h3>
             <h3 class="tab-header tab-header-image" data-tab="athletics" title="ATHLETICS" aria-label="ATHLETICS">
                 <img src="website/images/runner.png" alt="ATHLETICS" class="tab-header-icon">
             </h3>
-        </div>
-        <div id="news-content" class="tab-content" style="display: none;">
-            <div id="news-year-filter" class="news-year-filter" hidden>
-                <div class="news-year-filter-labels">
-                    <span>Earliest <strong id="news-year-min-label"></strong></span>
-                    <span>Latest <strong id="news-year-max-label"></strong></span>
-                </div>
-                <div id="news-year-range" class="news-year-range">
-                    <input type="range" id="news-year-min" class="news-year-slider" aria-label="Earliest news year">
-                    <input type="range" id="news-year-max" class="news-year-slider" aria-label="Latest news year">
-                </div>
-                <div id="news-year-filter-summary" class="news-year-filter-summary"></div>
-            </div>
-            <div id="news-container">
-                <p align="center" style="color: #6c757d; font-style: italic;">
-                    Loading news content...
-                </p>
-            </div>
         </div>
         <div id="athletics-content" class="tab-content" style="display: none;">
             <div id="athletics-container">
@@ -114,9 +118,6 @@
                     <tr>
                         <td width="100%" valign="middle" class="no-select">
                             <div style="text-align: center;">
-                                <p style="color: #6c757d; font-style: italic; font-size: 0.9rem; margin-bottom: 0">
-                                    Tap to quick filter
-                                </p>
                                 <div class="quick-filter-row">
                                     <input type="checkbox" id="5KCheckbox" class="filter-checkbox" checked>
                                     <label for="5KCheckbox" class="hover-label">5K <span class="filter-icon"><i class="fa fa-road" aria-hidden="true"></i></span></label>
@@ -150,10 +151,6 @@
           <tbody><tr>
             <td width="100%" valign="middle" class="no-select">
                 <div style="text-align: center;">
-                    <p style="color: #6c757d; font-style: italic; font-size: 0.9rem; margin-top: 0; margin-bottom: 1">
-                        Tap to quick filter
-                    </p>
-
                     <div class="quick-filter-row">
                         <input type="checkbox" id="careerCheckbox" class="filter-checkbox">
                         <label for="careerCheckbox" class="hover-label">CAREER <span class="filter-icon"><i class="fa fa-briefcase" aria-hidden="true"></i></span></label>
