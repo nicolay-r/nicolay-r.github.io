@@ -61,10 +61,10 @@ function checkboxesInPanel(panel) {
     return panel ? Array.from(panel.querySelectorAll('.filter-checkbox')) : [];
 }
 
-function initializerTableFilters() {
+function initializerTableFilters(panelSelector) {
     getFilterCheckboxes().forEach(function(checkbox) {
         checkbox.addEventListener('change', function() {
-            const checkboxes = checkboxesInPanel(this.closest('.tab-content'));
+            const checkboxes = checkboxesInPanel(this.closest(panelSelector));
             const checkboxStates = getCheckboxCheckedStates(checkboxes);
             checkSingleOrAll(checkboxes, checkboxStates, this);
             applyFilterTable(getCheckboxCheckedStates(checkboxes));
@@ -72,9 +72,8 @@ function initializerTableFilters() {
         });
     });
 }
-initializerTableFilters();
 
-function normalizeUrlFromRowId() {
+function normalizeUrlFromRowId(panelSelector) {
     if (!window.history || !window.history.replaceState) return;
 
     const url = new URL(window.location.href);
@@ -85,7 +84,7 @@ function normalizeUrlFromRowId() {
     if (!row) return;
 
     const tbody = row.closest('tbody[data-type]');
-    const tabContent = row.closest('.tab-content');
+    const tabContent = row.closest(panelSelector);
     if (!tbody || !tabContent || !tabContent.id.endsWith('-content')) return;
 
     const resolvedDataType = tbody.getAttribute('data-type');
@@ -148,8 +147,8 @@ function activateRibbonTab(header, options) {
     }
 }
 
-function initializeTabRibbon() {
-    normalizeUrlFromRowId();
+function initializeTabRibbon(panelSelector) {
+    normalizeUrlFromRowId(panelSelector);
 
     document.querySelectorAll('.tab-ribbon').forEach(ribbon => {
         ribbon.querySelectorAll('.tab-header[data-tab]').forEach(header => {
@@ -173,7 +172,7 @@ function initializeTabRibbon() {
     const dataType = url.searchParams.get('data_type');
     if (dataType) {
         const checkbox = document.getElementById(`${dataType}Checkbox`);
-        const panel = checkbox && checkbox.closest('.tab-content');
+        const panel = checkbox && checkbox.closest(panelSelector);
         if (panel) selectPanelFilter(panel, checkbox.id, false);
     }
 
@@ -931,7 +930,8 @@ function enrichProjectCardsWithGithubStats() {
     applyProjectCardHighlights();
 }
 
-initializeTabRibbon();
+initializerTableFilters('.tab-content');
+initializeTabRibbon('.tab-content');
 scrollToSharedRow();
 initializeCardActions();
 enrichProjectCardsWithGithubStats();
