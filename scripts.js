@@ -211,40 +211,65 @@ function loadAthleticsContent() {
     `;
 }
 
+function calendarMonthsBetween(earlier, later) {
+    const start = new Date(earlier.getFullYear(), earlier.getMonth(), earlier.getDate());
+    const end = new Date(later.getFullYear(), later.getMonth(), later.getDate());
+    let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+    const anchor = new Date(start.getFullYear(), start.getMonth() + months, start.getDate());
+    let extraDays = Math.round((end - anchor) / 86400000);
+    if (extraDays < 0) {
+        months -= 1;
+        const previous = new Date(start.getFullYear(), start.getMonth() + months, start.getDate());
+        extraDays = Math.round((end - previous) / 86400000);
+    }
+    if (extraDays >= 15) {
+        months += 1;
+    }
+    return Math.max(months, 0);
+}
+
 function formatRelativeTime(dateString) {
     // Parse DD/MM/YYYY format
     const [day, month, year] = dateString.split('/');
-    const date = new Date(year, month - 1, day); // month is 0-indexed
+    const date = new Date(year, month - 1, day);
     const now = new Date();
-    
-    const diffMs = date - now; // Changed: date - now to handle future dates
-    const diffSeconds = Math.floor(Math.abs(diffMs) / 1000);
+
+    const diffMs = date - now;
+    const absMs = Math.abs(diffMs);
+    const diffSeconds = Math.floor(absMs / 1000);
     const diffMinutes = Math.floor(diffSeconds / 60);
     const diffHours = Math.floor(diffMinutes / 60);
-    const diffDays = Math.floor(diffHours / 24);
+    const diffDays = Math.floor(absMs / 86400000);
     const diffWeeks = Math.floor(diffDays / 7);
-    const diffMonths = Math.floor(diffDays / 30);
-    const diffYears = Math.floor(diffDays / 365);
-    
+
     const isFuture = diffMs > 0;
     const prefix = isFuture ? 'in ' : '';
     const suffix = isFuture ? '' : ' ago';
-    
+    const phrase = (count, unit) => `${prefix}${count} ${unit}${count !== 1 ? 's' : ''}${suffix}`;
+
     if (diffSeconds < 60) {
-        return `${prefix}${diffSeconds} second${diffSeconds !== 1 ? 's' : ''}${suffix}`;
-    } else if (diffMinutes < 60) {
-        return `${prefix}${diffMinutes} minute${diffMinutes !== 1 ? 's' : ''}${suffix}`;
-    } else if (diffHours < 24) {
-        return `${prefix}${diffHours} hour${diffHours !== 1 ? 's' : ''}${suffix}`;
-    } else if (diffDays < 7) {
-        return `${prefix}${diffDays} day${diffDays !== 1 ? 's' : ''}${suffix}`;
-    } else if (diffWeeks < 4) {
-        return `${prefix}${diffWeeks} week${diffWeeks !== 1 ? 's' : ''}${suffix}`;
-    } else if (diffMonths < 12) {
-        return `${prefix}${diffMonths} month${diffMonths !== 1 ? 's' : ''}${suffix}`;
-    } else {
-        return `${prefix}${diffYears} year${diffYears !== 1 ? 's' : ''}${suffix}`;
+        return phrase(diffSeconds, 'second');
     }
+    if (diffMinutes < 60) {
+        return phrase(diffMinutes, 'minute');
+    }
+    if (diffHours < 24) {
+        return phrase(diffHours, 'hour');
+    }
+    if (diffDays < 7) {
+        return phrase(diffDays, 'day');
+    }
+    if (diffDays < 28) {
+        return phrase(diffWeeks, 'week');
+    }
+
+    const earlier = diffMs >= 0 ? now : date;
+    const later = diffMs >= 0 ? date : now;
+    const months = calendarMonthsBetween(earlier, later);
+    if (months < 12) {
+        return phrase(Math.max(months, 1), 'month');
+    }
+    return phrase(Math.max(1, Math.round(months / 12)), 'year');
 }
 
 function formatDate(dateString) {
