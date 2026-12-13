@@ -566,6 +566,8 @@ img{
 
 .news-table {
     width: 100%;
+    /* Holds the 3-latest block while the rows are still loading. */
+    min-height: 91px;
     table-layout: fixed;
     border-collapse: collapse;
     margin: 2px auto 0 auto;
