@@ -278,7 +278,7 @@ function formatDate(dateString) {
     const date = new Date(year, month - 1, day);
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${day} ${monthNames[date.getMonth()]} ${year}`;
+    return `${day} ${monthNames[date.getMonth()]}`;
 }
 
 function getDateColor(dateString) {
@@ -335,7 +335,6 @@ function formatMarkdown(text) {
 function formatNewsContent(text) {
     const lines = text.split('\n');
     let html = '<div class="news-content">';
-    html += '<table class="news-table"><tbody>';
 
     let startIndex = 0;
     for (let i = 0; i < lines.length; i++) {
@@ -345,6 +344,24 @@ function formatNewsContent(text) {
         }
     }
 
+    let lastYear = null;
+    let groupOpen = false;
+    const closeGroup = () => {
+        if (!groupOpen) return;
+        html += '</tbody></table></section>';
+        groupOpen = false;
+    };
+    const openGroup = (year) => {
+        closeGroup();
+        html += '<section class="news-year-group">';
+        if (Number.isInteger(year)) {
+            html += `<div class="news-year-label">${year}</div>`;
+        }
+        html += '<table class="news-table"><tbody>';
+        groupOpen = true;
+        lastYear = year;
+    };
+
     for (let i = startIndex; i < lines.length; i++) {
         const line = lines[i].trim();
         if (line === '' || !line.startsWith('*')) {
@@ -352,6 +369,9 @@ function formatNewsContent(text) {
         }
 
         const { date, content, dateString, year } = parseNewsLine(line);
+        if (!groupOpen || (Number.isInteger(year) && year !== lastYear)) {
+            openGroup(year);
+        }
         const newsDateAttribute = dateString ? ` data-news-date="${dateString}"` : '';
         const newsYearAttribute = Number.isInteger(year) ? ` data-news-year="${year}"` : '';
         html += `<tr class="news-row"${newsDateAttribute}${newsYearAttribute}>`;
@@ -360,8 +380,17 @@ function formatNewsContent(text) {
         html += '</tr>';
     }
 
-    html += '</tbody></table></div>';
+    closeGroup();
+    html += '</div>';
     return html;
+}
+
+function syncNewsYearStickyOffset() {
+    const filter = document.querySelector('#news-content .tab-info');
+    if (!filter) return;
+    const height = filter.getBoundingClientRect().height;
+    if (height <= 0) return;
+    document.documentElement.style.setProperty('--news-year-stick', height + 'px');
 }
 
 function applyNewsQuickFilter() {
@@ -373,6 +402,12 @@ function applyNewsQuickFilter() {
     document.querySelectorAll('#news-container .news-row').forEach((row, index) => {
         row.style.display = !latestOnly || index < 3 ? '' : 'none';
     });
+    document.querySelectorAll('#news-container .news-year-group').forEach((group) => {
+        const hasVisibleRow = Array.from(group.querySelectorAll('.news-row'))
+            .some((row) => row.style.display !== 'none');
+        group.style.display = hasVisibleRow ? '' : 'none';
+    });
+    syncNewsYearStickyOffset();
 }
 
 function initializeNewsQuickFilter(panelSelector) {
@@ -383,6 +418,7 @@ function initializeNewsQuickFilter(panelSelector) {
             scrollPanelToTop(this.closest(panelSelector));
         });
     });
+    window.addEventListener('resize', syncNewsYearStickyOffset);
     applyNewsQuickFilter();
 }
 

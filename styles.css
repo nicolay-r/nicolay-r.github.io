@@ -223,8 +223,8 @@ label {
    border-collapse: collapse;
    margin: 0 auto;
    margin-top: -1px;
-   /* Above the news fade overlay, which is a later sibling at z-index auto. */
-   z-index: 1;
+   /* Above year separators and the news fade overlay. */
+   z-index: 2;
    background-color: #ffffff;
 }
 
@@ -557,6 +557,8 @@ img{
 
 #news-container {
     margin: 0 auto 4px auto;
+    /* Holds the 3-latest block while the rows are still loading. */
+    min-height: 91px;
 }
 
 #news-container.is-latest {
@@ -577,13 +579,42 @@ img{
     );
 }
 
+.news-year-group {
+    display: block;
+}
+
+.news-year-label {
+    position: sticky;
+    /* Sit just under the sticky LATEST/ALL bar; overlap it by 1px so rows
+       cannot show through the seam. The bar paints above this label. */
+    top: calc(var(--news-year-stick, 0px) - 1px);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 0 4px;
+    background-color: #ffffff;
+    color: #6c757d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.news-year-label::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background-color: #dee2e6;
+}
+
 .news-table {
     width: 100%;
-    /* Holds the 3-latest block while the rows are still loading. */
-    min-height: 91px;
     table-layout: fixed;
     border-collapse: collapse;
-    margin: 2px auto 0 auto;
+    margin: 0 auto;
     position: relative;
     z-index: 0;
 }
