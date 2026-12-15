@@ -192,6 +192,9 @@ function initializeTabRibbon(panelSelector) {
     const initialTab = url.searchParams.get('tab') === 'athletics' ? 'athletics' : 'professional';
     const header = upperRibbon.querySelector(`[data-tab="${initialTab}"]`);
     if (header) activateRibbonTab(header, { updateUrl: false, resetFilters: false });
+
+    // This is a hack to remove the data-boot-filter attribute, which is used to paint the default filter before scripts run.
+    document.documentElement.removeAttribute('data-boot-filter');
 }
 
 

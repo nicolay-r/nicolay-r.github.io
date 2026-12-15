@@ -258,6 +258,18 @@ div[id="card-content"] {
   font-weight: 700;
 }
 
+/* Paint only the default filter before scripts run, so refresh does not
+   flash every entry and then collapse to CAREER. Removed once the script
+   applies the real filter. */
+html[data-boot-filter="career"] #professional-content [data-type]:not([data-type="career"]),
+html[data-boot-filter="paper"] #professional-content [data-type]:not([data-type="paper"]),
+html[data-boot-filter="presentation"] #professional-content [data-type]:not([data-type="presentation"]),
+html[data-boot-filter="project"] #professional-content [data-type]:not([data-type="project"]),
+html[data-boot-filter="school"] #professional-content [data-type]:not([data-type="school"]) {
+    display: none;
+}
+    
+
 /* Card separation between profile entries (desktop). Project cards have no line. */
 @media screen and (min-width: 601px) {
   #professional-content tbody[data-type] + tbody[data-type] > tr > td {
@@ -557,12 +569,12 @@ img{
 
 #news-container {
     margin: 0 auto 4px auto;
-    /* Holds the 3-latest block while the rows are still loading. */
-    min-height: 91px;
 }
 
 #news-container.is-latest {
     position: relative;
+    height: 148px;
+    overflow: clip;
 }
 
 #news-container.is-latest::after {
@@ -664,6 +676,10 @@ img{
 }
 
 @media screen and (max-width: 600px) {
+    #news-container.is-latest {
+        height: 200px;
+    }
+
     .news-date-cell {
         width: 76px;
         font-size: 12px;

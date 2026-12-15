@@ -2,6 +2,14 @@
     <link type="text/css" id="dark-mode" rel="stylesheet" href="">
     <style type="text/css" id="dark-mode-custom-style"></style>
 <head>
+  <script>
+    (function () {
+      var professional = { career: 1, paper: 1, presentation: 1, project: 1, school: 1 };
+      var requested = new URLSearchParams(window.location.search).get('data_type');
+      var type = professional[requested] ? requested : 'career';
+      document.documentElement.setAttribute('data-boot-filter', type);
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="styles-assistant.css">
   <link rel="stylesheet" href="styles-github-repo-card.css">
@@ -102,7 +110,7 @@
                 </tr>
                 </tbody>
             </table>
-            <div id="news-container">
+            <div id="news-container" class="is-latest">
                 <div class="news-content">
                     <table class="news-table">
                         <tbody>
@@ -157,7 +165,7 @@
               <td width="100%" valign="middle" class="no-select">
                   <div style="text-align: center;">
                       <div class="quick-filter-row">
-                          <input type="checkbox" id="careerCheckbox" class="filter-checkbox">
+                          <input type="checkbox" id="careerCheckbox" class="filter-checkbox" checked>
                           <label for="careerCheckbox" class="hover-label">CAREER <span class="filter-icon"><i class="fa fa-briefcase" aria-hidden="true"></i></span></label>
                           <input type="checkbox" id="paperCheckbox" class="filter-checkbox">
                           <label for="paperCheckbox" class="hover-label">PAPERS <span class="filter-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span></label>
