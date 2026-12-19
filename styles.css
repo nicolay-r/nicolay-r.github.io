@@ -599,7 +599,7 @@ img{
 
 #news-container.is-latest {
     position: relative;
-    height: 148px;
+    height: 120px;
     overflow: clip;
 }
 
@@ -702,7 +702,7 @@ img{
 
 @media screen and (max-width: 600px) {
     #news-container.is-latest {
-        height: 200px;
+        height: 160px;
     }
 
     .news-date-cell {
