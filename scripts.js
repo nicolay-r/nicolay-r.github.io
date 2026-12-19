@@ -316,7 +316,7 @@ function parseNewsLine(line) {
     const dateString = match[1].replace('**', '').replace(':**', '');
     const dateColor = getDateColor(dateString);
     return {
-        date: `<span style="color: ${dateColor};">${formatRelativeTime(dateString)}<br><small>${formatDate(dateString)}</small></span>`,
+        date: `<span style="color: ${dateColor};"><small>${formatDate(dateString)}</small></span>`,
         content: match[2],
         dateString: dateString,
         year: parseInt(dateString.split('/')[2], 10)

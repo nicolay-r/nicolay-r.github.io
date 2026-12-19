@@ -587,6 +587,10 @@ img{
 .news-content {
     margin: 2px auto 0 auto;
     font-family: 'Lato', Verdana, Helvetica, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
 }
 
 #news-container {
@@ -676,9 +680,10 @@ img{
 }
 
 .news-date-cell {
-    width: 92px;
+    width: 52px;
     color: #6c757d;
     text-align: left;
+    white-space: nowrap;
 }
 
 .news-date-cell small {
@@ -701,7 +706,7 @@ img{
     }
 
     .news-date-cell {
-        width: 76px;
+        width: 48px;
         font-size: 12px;
     }
 
