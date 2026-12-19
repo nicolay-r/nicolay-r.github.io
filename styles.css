@@ -216,6 +216,13 @@ label {
     background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path fill='white' d='M10 8.64L15.27 12 10 15.36V8.64M8 5v14l11-7L8 5z'/></svg>");
 }
 
+#professional-content .tab-info,
+#athletics-content .tab-info {
+    position: sticky;
+    top: 39px; /* ribbon height */
+    z-index: 1;
+}
+
 .tab-info {
    position: sticky;
    top: 0;
@@ -224,7 +231,7 @@ label {
    margin: 0 auto;
    margin-top: -1px;
    /* Above year separators and the news fade overlay. */
-   z-index: 2;
+   z-index: 3;
    background-color: #ffffff;
 }
 
@@ -347,15 +354,29 @@ html[data-boot-filter="school"] #professional-content [data-type]:not([data-type
 
 /* Tab Ribbon Styles */
 .tab-ribbon {
+    position: sticky;
+    top: 0;
     display: flex;
     justify-content: center;
     margin: 0;
     padding: 0;
-    z-index: 1;
+    z-index: 4;
     gap: 2px;
     border-radius: 8px 8px 0 0;
     padding: 4px 4px 0 4px;
-    position: relative;
+}
+
+/* Cover the sticky hairline above the ribbon, and stop 1px short
+   of the bottom so the tab-info border stays visible. */
+.tab-ribbon::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    bottom: 1px;
+    background-color: #ffffff;
+    z-index: -1;
 }
 
 .tab-header {
@@ -421,6 +442,7 @@ html[data-boot-filter="school"] #professional-content [data-type]:not([data-type
     right: 0;
     height: 1px;
     z-index: 2;
+    background-color: #ffffff;
 }
 
 .tab-content {
@@ -597,8 +619,6 @@ img{
 
 .news-year-label {
     position: sticky;
-    /* Sit just under the sticky LATEST/ALL bar; overlap it by 1px so rows
-       cannot show through the seam. The bar paints above this label. */
     top: calc(var(--news-year-stick, 0px) - 1px);
     z-index: 1;
     display: flex;

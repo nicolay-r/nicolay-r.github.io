@@ -136,12 +136,11 @@ function activateRibbonTab(header, options) {
 
     const selectedTab = header.getAttribute('data-tab');
     const showProfessional = selectedTab !== 'athletics';
-    const news = document.getElementById('news-content');
-    const about = document.getElementById('professional-content');
+    const professional = document.getElementById('professional-content');
     const athletics = document.getElementById('athletics-content');
-    if (news) news.style.display = showProfessional ? 'block' : 'none';
-    if (about) about.style.display = showProfessional ? 'block' : 'none';
+
     if (athletics) athletics.style.display = showProfessional ? 'none' : 'block';
+    if (professional) professional.style.display = showProfessional ? 'block' : 'none';
 
     if (selectedTab === 'athletics') {
         loadAthleticsContent();
