@@ -61,10 +61,17 @@ function checkboxesInPanel(panel) {
     return panel ? Array.from(panel.querySelectorAll('.filter-checkbox')) : [];
 }
 
+function stickyOffsetForPanel(panel) {
+    if (!panel || panel.id === 'news-content') return 0;
+    const ribbon = document.querySelector('.tab-ribbon');
+    return ribbon ? ribbon.getBoundingClientRect().height : 0;
+}
+
 function scrollPanelToTop(panel) {
     if (!panel) return;
     requestAnimationFrame(() => {
-        const top = Math.max(0, panel.getBoundingClientRect().top + window.scrollY);
+        const offset = stickyOffsetForPanel(panel);
+        const top = Math.max(0, panel.getBoundingClientRect().top + window.scrollY - offset);
         setPageTail(top);
         window.scrollTo({ top, behavior: 'smooth' });
     });
